@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Management System</title>
     <link rel="stylesheet" href="emp.css">
 </head>
@@ -9,14 +11,37 @@
     <div class="container">
 
         <h1>Employee Management System</h1>
-        <p class="subtitle">Manage employee records easily</p>
-        <h3 id="empCount">Total Employees: 0</h3>
+        <p class="subtitle">Manage Employee Records Easily</p>
 
+        <!-- Statistics -->
+        <div class="stats">
+
+            <div class="card">
+                <h2 id="empCount">0</h2>
+                <p>Total Employees</p>
+            </div>
+
+            <div class="card">
+                <h2 id="salaryTotal">₹0</h2>
+                <p>Total Salary</p>
+            </div>
+
+        </div>
+
+        <!-- Form -->
         <div class="form-section">
 
-            <input type="text" id="empName" placeholder="Employee Name">
+            <input
+                type="text"
+                id="empName"
+                placeholder="Employee Name"
+            >
 
-            <input type="number" id="empAge" placeholder="Age">
+            <input
+                type="number"
+                id="empAge"
+                placeholder="Age"
+            >
 
             <select id="empDepartment">
                 <option value="">Select Department</option>
@@ -26,23 +51,50 @@
                 <option>Marketing</option>
             </select>
 
-            <input type="number" id="empSalary" placeholder="Salary">
+            <input
+                type="number"
+                id="empSalary"
+                placeholder="Salary"
+            >
 
-            <button onclick="addEmployee()">
+            <button id="addBtn" onclick="addEmployee()">
                 Add Employee
             </button>
 
         </div>
 
-        <div class="search-box">
+        <!-- Search & Filter -->
+        <div class="controls">
+
             <input
                 type="text"
                 id="search"
                 placeholder="Search Employee..."
                 onkeyup="searchEmployee()"
             >
+
+            <select
+                id="filterDepartment"
+                onchange="filterDepartment()"
+            >
+                <option value="">All Departments</option>
+                <option>HR</option>
+                <option>IT</option>
+                <option>Finance</option>
+                <option>Marketing</option>
+            </select>
+
+            <button onclick="sortEmployees()">
+                Sort By Name
+            </button>
+
+            <button onclick="exportData()">
+                Export JSON
+            </button>
+
         </div>
 
+        <!-- Employee Table -->
         <table>
 
             <thead>
@@ -56,7 +108,8 @@
                 </tr>
             </thead>
 
-            <tbody id="employeeTable"></tbody>
+            <tbody id="employeeTable">
+            </tbody>
 
         </table>
 

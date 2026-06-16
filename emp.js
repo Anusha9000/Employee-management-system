@@ -1,7 +1,11 @@
 let employees =
 JSON.parse(localStorage.getItem("employees")) || [];
 
+let editId = null;
+
 displayEmployees();
+
+/* Add / Update Employee */
 
 function addEmployee() {
 
@@ -27,26 +31,43 @@ function addEmployee() {
         return;
     }
 
-    let employee = {
-        id: employees.length > 0
-            ? employees[employees.length - 1].id + 1
-            : 1,
-        name: name,
-        age: age,
-        department: department,
-        salary: salary
-    };
+    if (editId !== null) {
 
-    employees.push(employee);
+        let employee =
+        employees.find(emp => emp.id === editId);
 
-    localStorage.setItem(
-        "employees",
-        JSON.stringify(employees)
-    );
+        employee.name = name;
+        employee.age = age;
+        employee.department = department;
+        employee.salary = salary;
 
+        editId = null;
+
+        document.getElementById("addBtn")
+        .innerText = "Add Employee";
+
+    } else {
+
+        let employee = {
+            id:
+                employees.length > 0
+                ? Math.max(...employees.map(emp => emp.id)) + 1
+                : 1,
+            name: name,
+            age: age,
+            department: department,
+            salary: salary
+        };
+
+        employees.push(employee);
+    }
+
+    saveData();
     clearForm();
     displayEmployees();
 }
+
+/* Display Employees */
 
 function displayEmployees() {
 
@@ -55,65 +76,57 @@ function displayEmployees() {
 
     table.innerHTML = "";
 
-    employees.forEach(function(emp) {
+    if (employees.length === 0) {
 
-        table.innerHTML += `
-        <tr>
-            <td>${emp.id}</td>
-            <td>${emp.name}</td>
-            <td>${emp.age}</td>
-            <td>${emp.department}</td>
-            <td>₹${emp.salary}</td>
-            <td>
-                <button
-                    class="edit-btn"
-                    onclick="editEmployee(${emp.id})">
-                    Edit
-                </button>
-
-                <button
-                    class="delete-btn"
-                    onclick="deleteEmployee(${emp.id})">
-                    Delete
-                </button>
-            </td>
-        </tr>
+        table.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-row">
+                    No Employees Found
+                </td>
+            </tr>
         `;
-    });
 
-    document.getElementById("empCount").innerText =
-    "Total Employees: " + employees.length;
-}
-
-function deleteEmployee(id) {
-
-    if (
-        !confirm(
-            "Are you sure you want to delete this employee?"
-        )
-    ) {
+        updateStats();
         return;
     }
 
-    employees =
-    employees.filter(function(emp) {
-        return emp.id !== id;
+    employees.forEach(function(emp) {
+
+        table.innerHTML += `
+            <tr>
+                <td>${emp.id}</td>
+                <td>${emp.name}</td>
+                <td>${emp.age}</td>
+                <td>${emp.department}</td>
+                <td>₹${Number(emp.salary).toLocaleString()}</td>
+                <td>
+
+                    <button
+                        class="edit-btn"
+                        onclick="editEmployee(${emp.id})">
+                        Edit
+                    </button>
+
+                    <button
+                        class="delete-btn"
+                        onclick="deleteEmployee(${emp.id})">
+                        Delete
+                    </button>
+
+                </td>
+            </tr>
+        `;
     });
 
-    localStorage.setItem(
-        "employees",
-        JSON.stringify(employees)
-    );
-
-    displayEmployees();
+    updateStats();
 }
+
+/* Edit Employee */
 
 function editEmployee(id) {
 
     let employee =
-    employees.find(function(emp) {
-        return emp.id === id;
-    });
+    employees.find(emp => emp.id === id);
 
     document.getElementById("empName").value =
     employee.name;
@@ -127,45 +140,163 @@ function editEmployee(id) {
     document.getElementById("empSalary").value =
     employee.salary;
 
-    employees =
-    employees.filter(function(emp) {
-        return emp.id !== id;
-    });
+    editId = id;
 
-    localStorage.setItem(
-        "employees",
-        JSON.stringify(employees)
+    document.getElementById("addBtn")
+    .innerText = "Update Employee";
+}
+
+/* Delete Employee */
+
+function deleteEmployee(id) {
+
+    let confirmDelete =
+    confirm(
+        "Are you sure you want to delete this employee?"
     );
 
+    if (!confirmDelete) {
+        return;
+    }
+
+    employees =
+    employees.filter(emp => emp.id !== id);
+
+    saveData();
     displayEmployees();
 }
+
+/* Search Employee */
 
 function searchEmployee() {
 
     let searchValue =
     document.getElementById("search")
-    .value.toLowerCase();
+    .value
+    .toLowerCase();
 
     let rows =
     document.querySelectorAll("#employeeTable tr");
 
     rows.forEach(function(row) {
 
-        let employeeName =
-        row.children[1]
-        .textContent
-        .toLowerCase();
+        if (row.children.length > 1) {
 
-        if (
-            employeeName.includes(searchValue)
-        ) {
-            row.style.display = "";
-        }
-        else {
-            row.style.display = "none";
+            let employeeName =
+            row.children[1]
+            .textContent
+            .toLowerCase();
+
+            if (
+                employeeName.includes(searchValue)
+            ) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
         }
     });
 }
+
+/* Department Filter */
+
+function filterDepartment() {
+
+    let department =
+    document.getElementById("filterDepartment").value;
+
+    let rows =
+    document.querySelectorAll("#employeeTable tr");
+
+    rows.forEach(function(row) {
+
+        if (row.children.length > 3) {
+
+            let rowDepartment =
+            row.children[3].textContent;
+
+            if (
+                department === "" ||
+                rowDepartment === department
+            ) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        }
+    });
+}
+
+/* Sort Employees */
+
+function sortEmployees() {
+
+    employees.sort(function(a, b) {
+
+        return a.name.localeCompare(b.name);
+
+    });
+
+    saveData();
+    displayEmployees();
+}
+
+/* Statistics */
+
+function updateStats() {
+
+    document.getElementById("empCount")
+    .innerText = employees.length;
+
+    let totalSalary = 0;
+
+    employees.forEach(function(emp) {
+
+        totalSalary += Number(emp.salary);
+
+    });
+
+    document.getElementById("salaryTotal")
+    .innerText =
+    "₹" + totalSalary.toLocaleString();
+}
+
+/* Export JSON */
+
+function exportData() {
+
+    let data =
+    JSON.stringify(employees, null, 2);
+
+    let blob =
+    new Blob(
+        [data],
+        { type: "application/json" }
+    );
+
+    let link =
+    document.createElement("a");
+
+    link.href =
+    URL.createObjectURL(blob);
+
+    link.download =
+    "employees.json";
+
+    link.click();
+}
+
+/* Save Local Storage */
+
+function saveData() {
+
+    localStorage.setItem(
+        "employees",
+        JSON.stringify(employees)
+    );
+}
+
+/* Clear Form */
 
 function clearForm() {
 
@@ -173,4 +304,9 @@ function clearForm() {
     document.getElementById("empAge").value = "";
     document.getElementById("empDepartment").value = "";
     document.getElementById("empSalary").value = "";
+
+    document.getElementById("addBtn")
+    .innerText = "Add Employee";
+
+    editId = null;
 }
